@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --container-bg: #27273d;
+            --display-bg: #161625;
+            --text-color: #e0e0e0;
+            --btn-number-bg: #3d3d5f;
+            --btn-number-hover: #4e4e7a;
+            --btn-operator-bg: #4c6ef5;
+            --btn-operator-hover: #678bf9;
+            --btn-equals-bg: #ff6b6b;
+            --btn-equals-hover: #ff8787;
+            --btn-clear-bg: #8d8d9d;
+            --btn-clear-hover: #a1a1b5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .calculator-container {
+            @apply bg-[var(--container-bg)] p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-gray-700;
+        }
+        .calculator-display {
+            @apply w-full bg-[var(--display-bg)] text-right text-5xl p-6 rounded-xl mb-4 font-light text-[var(--text-color)] tracking-wider overflow-x-auto;
+            min-height: 6rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            word-break: break-all;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .keypad {
+            @apply grid grid-cols-4 gap-4;
+        }
+        .btn {
+            @apply w-full h-16 rounded-2xl flex items-center justify-center text-3xl font-medium transition-all duration-200 ease-in-out transform hover:scale-105 active:scale-95 shadow-lg;
+        }
+        .btn-number {
+            background-color: var(--btn-number-bg);
+            color: var(--text-color);
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+        }
+        .btn-number:hover {
+            background-color: var(--btn-number-hover);
+        }
+        .btn-operator {
+            background-color: var(--btn-operator-bg);
+            color: white;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+        }
+        .btn-operator:hover {
+            background-color: var(--btn-operator-hover);
+        }
+        .btn-equals {
+            background-color: var(--btn-equals-bg);
+            color: white;
+            @apply col-span-2;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+        }
+        .btn-equals:hover {
+            background-color: var(--btn-equals-hover);
+        }
+        .btn-clear {
+            background-color: var(--btn-clear-bg);
+            color: white;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+        }
+        .btn-clear:hover {
+            background-color: var(--btn-clear-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <div class="calculator-display" id="display">0</div>
+        <div class="keypad">
+            <button class="btn btn-clear" data-value="clear">AC</button>
+            <button class="btn btn-operator" data-value="/">&divide;</button>
+            <button class="btn btn-operator" data-value="*">&times;</button>
+            <button class="btn btn-operator" data-value="-">&minus;</button>
+            
+            <button class="btn btn-number" data-value="7">7</button>
+            <button class="btn btn-number" data-value="8">8</button>
+            <button class="btn btn-number" data-value="9">9</button>
+            <button class="btn btn-operator" data-value="+">&plus;</button>
+
+            <button class="btn btn-number" data-value="4">4</button>
+            <button class="btn btn-number" data-value="5">5</button>
+            <button class="btn btn-number" data-value="6">6</button>
+            <button class="btn btn-number" data-value=".">.</button>
+
+            <button class="btn btn-number" data-value="1">1</button>
+            <button class="btn btn-number" data-value="2">2</button>
+            <button class="btn btn-number" data-value="3">3</button>
+            <button class="btn btn-equals" data-value="=">=</button>
+            
+            <button class="btn btn-number col-span-2" data-value="0">0</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const keypad = document.querySelector('.keypad');
+            let currentInput = '';
+            let firstOperand = null;
+            let operator = null;
+            let awaitingSecondOperand = false;
+            
+            // Function to handle the calculation logic
+            const calculate = (first, op, second) => {
+                const a = parseFloat(first);
+                const b = parseFloat(second);
+                if (op === '+') return a + b;
+                if (op === '-') return a - b;
+                if (op === '*') return a * b;
+                if (op === '/') {
+                    if (b === 0) return 'Error';
+                    return a / b;
+                }
+                return second;
+            };
+
+            const updateDisplay = () => {
+                display.textContent = currentInput || '0';
+            };
+
+            const inputDigit = (digit) => {
+                if (awaitingSecondOperand) {
+                    currentInput = digit;
+                    awaitingSecondOperand = false;
+                } else {
+                    currentInput = currentInput === '0' ? digit : currentInput + digit;
+                }
+                updateDisplay();
+            };
+
+            const inputDecimal = (dot) => {
+                if (awaitingSecondOperand) {
+                    currentInput = '0.';
+                    awaitingSecondOperand = false;
+                } else if (!currentInput.includes(dot)) {
+                    currentInput += dot;
+                }
+                updateDisplay();
+            };
+
+            const handleOperator = (nextOperator) => {
+                const inputValue = parseFloat(currentInput);
+                
+                if (operator && awaitingSecondOperand) {
+                    operator = nextOperator;
+                    return;
+                }
+                
+                if (firstOperand === null) {
+                    firstOperand = inputValue;
+                } else if (operator) {
+                    const result = calculate(firstOperand, operator, inputValue);
+                    currentInput = String(result);
+                    firstOperand = result;
+                }
+                
+                awaitingSecondOperand = true;
+                operator = nextOperator;
+                updateDisplay();
+            };
+
+            const handleEquals = () => {
+                if (operator && firstOperand !== null) {
+                    const result = calculate(firstOperand, operator, parseFloat(currentInput));
+                    currentInput = String(result);
+                    firstOperand = null;
+                    operator = null;
+                    awaitingSecondOperand = false;
+                    updateDisplay();
+                }
+            };
+
+            const resetCalculator = () => {
+                currentInput = '';
+                firstOperand = null;
+                operator = null;
+                awaitingSecondOperand = false;
+                updateDisplay();
+            };
+
+            keypad.addEventListener('click', (event) => {
+                const { target } = event;
+                const value = target.dataset.value;
+                if (!value) return;
+
+                if (target.classList.contains('btn-number') || value === '0') {
+                    inputDigit(value);
+                } else if (value === '.') {
+                    inputDecimal(value);
+                } else if (target.classList.contains('btn-operator')) {
+                    handleOperator(value);
+                } else if (value === '=') {
+                    handleEquals();
+                } else if (value === 'clear') {
+                    resetCalculator();
+                }
+            });
+
+            // Initial display update
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
